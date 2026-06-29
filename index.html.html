@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mustafa's Training Plan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0D0D0D;
+    --surface: #161616;
+    --surface-2: #1E1E1E;
+    --border: #2A2A2A;
+    --border-light: #333;
+    --text: #F0F0F0;
+    --text-muted: #6B7280;
+    --text-sub: #9CA3AF;
+
+    --push: #3B82F6;
+    --push-dim: #1D4ED8;
+    --push-bg: #0F172A;
+    --push-text: #93C5FD;
+
+    --pull: #22C55E;
+    --pull-dim: #15803D;
+    --pull-bg: #052E16;
+    --pull-text: #86EFAC;
+
+    --legs: #F59E0B;
+    --legs-dim: #B45309;
+    --legs-bg: #1C1008;
+    --legs-text: #FCD34D;
+
+    --cardio: #F97316;
+    --cardio-bg: #1C0C05;
+    --cardio-text: #FED7AA;
+
+    --accent: var(--push);
+    --accent-dim: var(--push-dim);
+    --accent-bg: var(--push-bg);
+    --accent-text: var(--push-text);
+
+    --radius: 10px;
+    --radius-sm: 6px;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    min-height: 100vh;
+    padding-bottom: 3rem;
+  }
+
+  /* ── HEADER ── */
+  .page-header {
+    padding: 2.5rem 1.5rem 0;
+    max-width: 720px;
+    margin: 0 auto;
+  }
+  .eyebrow {
+    font-size: 11px;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: .5rem;
+  }
+  .page-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: clamp(2.4rem, 6vw, 3.8rem);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -.01em;
+    color: var(--text);
+  }
+  .page-title span {
+    color: var(--accent);
+    transition: color .3s;
+  }
+
+  /* ── STATS STRIP ── */
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    max-width: 720px;
+    margin: 1.5rem auto 0;
+    padding: 0 1.5rem;
+  }
+  .stat {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: .85rem .75rem;
+    text-align: center;
+  }
+  .stat-val {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1;
+  }
+  .stat-val.accent { color: var(--accent); transition: color .3s; }
+  .stat-lbl {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: .07em;
+    color: var(--text-muted);
+    margin-top: 4px;
+  }
+
+  /* ── TABS ── */
+  .tabs-wrap {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    padding: .75rem 1.5rem;
+    margin-top: 1.5rem;
+  }
+  .tabs {
+    display: flex;
+    gap: 8px;
+    max-width: 720px;
+    margin: 0 auto;
+  }
+  .tab {
+    flex: 1;
+    padding: .55rem .5rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-muted);
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 1rem;
+    font-weight: 500;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all .2s;
+    white-space: nowrap;
+  }
+  .tab:hover { color: var(--text); border-color: var(--border-light); }
+  .tab.push.active  { background: var(--push-bg);  color: var(--push);  border-color: var(--push-dim);  }
+  .tab.pull.active  { background: var(--pull-bg);  color: var(--pull);  border-color: var(--pull-dim);  }
+  .tab.legs.active  { background: var(--legs-bg);  color: var(--legs);  border-color: var(--legs-dim);  }
+
+  /* ── CONTENT ── */
+  .content {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 1.5rem 1.5rem 0;
+  }
+
+  .day-panel { display: none; }
+  .day-panel.active { display: block; }
+
+  .section-head {
+    font-size: 10px;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin: 1.4rem 0 .6rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .section-head::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* ── EXERCISE CARD ── */
+  .ex-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    border-radius: var(--radius);
+    padding: 1rem 1.1rem;
+    margin-bottom: 10px;
+    display: flex;
+    gap: 13px;
+    align-items: flex-start;
+    transition: border-color .3s;
+  }
+  .ex-card:hover { border-color: var(--border-light); border-left-color: var(--accent); }
+
+  .ex-num {
+    min-width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 600;
+    flex-shrink: 0;
+    background: var(--accent-bg);
+    color: var(--accent-text);
+    border: 1px solid var(--accent-dim);
+    transition: background .3s, color .3s, border-color .3s;
+    font-family: 'Barlow Condensed', sans-serif;
+    letter-spacing: .03em;
+  }
+  .ex-num.warmup {
+    background: var(--surface-2);
+    color: var(--text-muted);
+    border-color: var(--border-light);
+    font-size: 11px;
+  }
+  .ex-num.abs-num {
+    background: #1A0D2E;
+    color: #C084FC;
+    border-color: #6B21A8;
+    font-size: 11px;
+  }
+
+  .ex-body { flex: 1; min-width: 0; }
+
+  .ex-name {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text);
+    line-height: 1.3;
+  }
+
+  .ex-sets {
+    font-size: 13px;
+    color: var(--accent-text);
+    margin-top: 3px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 14px;
+    letter-spacing: .03em;
+    transition: color .3s;
+  }
+
+  .ex-tip {
+    font-size: 12.5px;
+    color: var(--text-sub);
+    margin-top: 5px;
+    line-height: 1.55;
+  }
+
+  .yt-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 8px;
+    font-size: 11.5px;
+    font-weight: 500;
+    color: #FF4444;
+    text-decoration: none;
+    border: 1px solid #3D1515;
+    border-radius: 5px;
+    padding: 4px 10px;
+    background: #1A0808;
+    transition: background .15s, border-color .15s;
+    letter-spacing: .02em;
+  }
+  .yt-btn:hover { background: #2D0D0D; border-color: #FF4444; }
+  .yt-btn svg { width: 13px; height: 13px; fill: #FF4444; flex-shrink: 0; }
+
+  /* ── CARDIO SECTION ── */
+  .cardio-block {
+    background: var(--cardio-bg);
+    border: 1px solid #5A3010;
+    border-left: 3px solid var(--cardio);
+    border-radius: var(--radius);
+    padding: 1.1rem 1.2rem;
+    margin-top: 1.5rem;
+  }
+  .cardio-label {
+    font-size: 10px;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--cardio);
+    margin-bottom: .4rem;
+    font-weight: 600;
+  }
+  .cardio-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--cardio-text);
+    margin-bottom: .5rem;
+    letter-spacing: .02em;
+  }
+  .cardio-body {
+    font-size: 13px;
+    color: var(--text-sub);
+    line-height: 1.65;
+  }
+  .cardio-body strong { color: var(--cardio-text); font-weight: 600; }
+
+  /* ── WEEKLY SCHEDULE ── */
+  .schedule {
+    margin-top: 1.5rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.1rem 1.2rem;
+  }
+  .schedule-title {
+    font-size: 10px;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: .75rem;
+    font-weight: 600;
+  }
+  .week-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 5px;
+  }
+  .day-cell {
+    border-radius: 6px;
+    padding: .5rem .25rem;
+    text-align: center;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+  }
+  .day-cell .d-name {
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    color: var(--text-muted);
+    margin-bottom: 3px;
+  }
+  .day-cell .d-type {
+    font-size: 11px;
+    font-weight: 600;
+    font-family: 'Barlow Condensed', sans-serif;
+    letter-spacing: .04em;
+  }
+  .day-cell.push-day { background: var(--push-bg); border-color: var(--push-dim); }
+  .day-cell.push-day .d-type { color: var(--push); }
+  .day-cell.pull-day { background: var(--pull-bg); border-color: var(--pull-dim); }
+  .day-cell.pull-day .d-type { color: var(--pull); }
+  .day-cell.legs-day { background: var(--legs-bg); border-color: var(--legs-dim); }
+  .day-cell.legs-day .d-type { color: var(--legs); }
+  .day-cell.rest-day .d-type { color: var(--text-muted); font-size: 10px; }
+  .day-cell.cardio-day { background: var(--cardio-bg); border-color: #5A3010; }
+  .day-cell.cardio-day .d-type { color: var(--cardio); font-size: 10px; }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 520px) {
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    .tab { font-size: .8rem; }
+    .week-grid { grid-template-columns: repeat(7, 1fr); gap: 3px; }
+    .day-cell { padding: .4rem .15rem; }
+    .day-cell .d-name { font-size: 8px; }
+    .day-cell .d-type { font-size: 10px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="page-header">
+  <p class="eyebrow">Mustafa's training plan · 2026</p>
+  <h1 class="page-title">Push / Pull / <span id="title-accent">Legs</span></h1>
+</div>
+
+<div class="stats">
+  <div class="stat">
+    <div class="stat-val">3</div>
+    <div class="stat-lbl">Days / week</div>
+  </div>
+  <div class="stat">
+    <div class="stat-val accent" id="stat-accent" style="font-size:1.4rem">~35 min</div>
+    <div class="stat-lbl">incl. rest time</div>
+  </div>
+  <div class="stat">
+    <div class="stat-val" id="stat-exercises">5</div>
+    <div class="stat-lbl">Exercises</div>
+  </div>
+  <div class="stat">
+    <div class="stat-val">+2–3</div>
+    <div class="stat-lbl">Cardio days</div>
+  </div>
+</div>
+
+<div class="tabs-wrap">
+  <div class="tabs">
+    <button class="tab push active" onclick="show('push')">Push · Chest / Shoulders / Tris</button>
+    <button class="tab pull" onclick="show('pull')">Pull · Back / Biceps</button>
+    <button class="tab legs" onclick="show('legs')">Legs · Strength & Core</button>
+  </div>
+</div>
+
+<div class="content">
+
+  <!-- ─── PUSH ─── -->
+  <div id="push" class="day-panel active">
+
+    <div class="section-head">Warm-up · 5 min</div>
+
+    <div class="ex-card">
+      <div class="ex-num warmup">W</div>
+      <div class="ex-body">
+        <div class="ex-name">Arm circles + shoulder rolls</div>
+        <div class="ex-sets" style="color:#6B7280">2 × 10 reps each direction</div>
+        <div class="ex-tip">Rotate forward and back to prime the rotator cuff before pressing. Don't skip this.</div>
+      </div>
+    </div>
+
+    <div class="section-head">Main lifts</div>
+
+    <div class="ex-card">
+      <div class="ex-num">1</div>
+      <div class="ex-body">
+        <div class="ex-name">Barbell bench press</div>
+        <div class="ex-sets">4 × 8–10 reps · 90 sec rest</div>
+        <div class="ex-tip">Primary chest builder. Lower the bar in 2 seconds, explode up. Touch chest, don't bounce.</div>
+        <a class="yt-btn" href="https://www.youtube.com/watch?v=SCVCLChPQFY" target="_blank">
+          <svg viewBox="0 0 24 24"><path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-2.88 2.5 2.89 2.89 0 01-2.89-2.89 2.89 2.89 0 012.89-2.89c.28 0 .54.04.79.1V9.01a6.33 6.33 0 00-.79-.05 6.34 6.34 0 00-6.34 6.34 6.34 6.34 0 006.34 6.34 6.34 6.34 0 006.33-6.34V8.69a8.18 8.18 0 004.78 1.52V6.76a4.85 4.85 0 01-1.01-.07z"/></svg>
+          Watch on YouTube
+        </a>
+      </div>
+    </div>
+
+    <div class="ex-card">
+      <div class="ex-num">2</div>
+      <div class="ex-body">
+        <div class="ex-name">Incline dumbbell press</div>
+        <div class="ex-sets">3 × 10–12 reps · 75 sec rest</div>
+        <div class="ex-tip">Set bench to 30–45°. Targets the upper chest — key for a full, not flat, look.</div>
+        <a class="yt-btn" href="https://www.youtube.com/watch?v=8iPEnn-ltC8" target="_blank">
+          <svg viewBox="0 0 24 24"><path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-2.88 2.5 2.89 2.89 0 01-2.89-2.89 2.89 2.89 0 012.89-2.89c.28 0 .54.04.79.1V9.01a6.33 6.33 0 00-.79-.05 6.34 6.34 0 00-6.34 6.34 6.34 6.34 0 006.34 6.34 6.34 6.34 0 006.33-6.34V8.69a8.18 8.18 0 004.78 1.52V6.76a4.85 4.85 0 01-1.01-.07z"/></svg>
+          Watch on YouTube
+        </a>
+      </div>
+    </div>
+
+    <div class="section-head">Isolation</div>
+
+    <div class="ex-card">
+      <div class="ex-num">3</div>
+      <div class="ex-body">
+        <div class="ex-name">Rope pushdowns (triceps)</div>
+        <div class="ex-sets">3 × 12–15 reps · 60 sec rest</div>
+        <div class="ex-tip">Flare the rope ends out at the bottom for a full contraction. Elbows stay pinned to your sides.</div>
+        <a class="yt-btn" href="https://www.youtube.com/watch?v=vB5OHsJ3EME" target="_blank">
+          <svg viewBox="0 0 24 24"><path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-2.88 2.5 2.89 2.89 0 01-2.89-2.89 2.89 2.89 0 012.89-2.89c.28 0 .54.04.79.1V9.01a6.33 6.33 0 00-.79-.05 6.34 6.34 0 00-6.34 6.34 6.34 6.34 0 006.34 6.34 6.34 6.34 0 006.33-6.34V8.69a8.18 8.18 0 004.78 1.52V6.76a4.85 4.85 0 01-1.01-.07z"/></svg>
+          Watch on YouTube
+        </a>
+      </div>
+    </div>
+
+    <div class="ex-card">
+      <div class="ex-num">4</div>
+      <div class="ex-body">
+        <div class="ex-name">Dumbbell chest flyes</div>
+        <div class="ex-sets">3 × 12 reps · 60 sec rest</div>
+        <div class="ex-tip">Light weight only. Think of hugging a barrel — big arc, big stretch. Don't go heavy here.</div>
+        <a class="yt-btn" href="https://www.youtube.com/watch?v=eozdVDA78K0" target="_blank">
+          <svg viewBox="0 0 24 24"><path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-2.88 2.5 2.89 2.89 0 01-2.89-2.89 2.89 2.89 0 012.89-2.89c.28 0 .54.04.79.1V9.01a6.33 6.33 0 00-.79-.05 6.34 6.34 0 00-6.34 6.34 6.34 6.34 0 006.34 6.34 6.34 6.34 0 006.33-6.34V8.69a8.18 8.18 0 004.78 1.52V6.76a4.85 4.85 0 01-1.01-.07z"/></svg>
+          Watch on YouTube
+        </a>
+      </div>
+    </div>
+
+    <div class="ex-card">
+      <div class="ex-num">5</div>
+      <div class="ex-body">
+        <div class="ex-name">Dumbbell lateral raises</div>
+        <div class="ex-sets">3 × 15 reps · 60 sec rest</div>
+        <div class="ex-tip">Slight elbow bend, raise only to shoulder height. The single best exercise for shoulder width.</div>
+        <a class="yt-btn" href="https://www.youtube.com/watch?v=3VcKaXpzqRo" target="_blank">
+          <svg viewBox="0 0 24 24"><path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-2.88 2.5 2.89 2.89 0 01-2.89-2.89 2.89 2.89 0 012.89-2.89c.28 0 .54.04.79.1V9.01a6.33 6.33 0 00-.79-.05 6.34 6.34 0 00-6.34 6.34 6.34 6.34 0 006.34 6.34 6.34 6.34 0 006.33-6.34V8.69a8.18 8.18 0 004.78 1.52V6.76a4.85 4.85 0 01-1.01-.07z"/></svg>
+          Watch on YouTube
+        </a>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ─── PULL ─── -->
+  <div id="pull" class="day-panel">
+
+    <div class="section-head">Main lifts</div>
+
+    <div class="ex-card">
+      <div class="ex-num">1</div>
+      <div class="ex-body">
+        <div class="ex-name">Pull-ups / negatives</div>
+        <div class="ex-sets">4 × max reps (aim 6–10) · 90 sec rest</div>
+        <div class="ex-tip">This IS your warm-up and first lift (Peter's tip — dead hangs waste grip). Do as negatives if you can't hit 6: jump up, lower in 4 seconds. Progress to scapular pull-ups when negatives feel easy.</div>
+        <a class="yt-btn" href="https://www.youtube.com/watch?v=eGo4IYlbE5g" target="_blank">
+          <svg viewBox="0 0 24 24"><path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-2.88 2.5 2.89 2.89 0 01-2.89-2.89 2.89 2.89 0 012.89-2.89c.28 0 .54.04.79.1V9.01a6.33 6.33 0 00-.79-.05 6.34 6.34 0 00-6.34 6.34 6.34 6.34 0 006.34 6.34 6.34 6.34 0 006.33-6.34V8.69a8.18 8.18 0 004.78 1.52V6.76a4.85 4.85 0 01-1.01-.07z"/></svg>
+          Watch on YouTube
+        </a>
+      </div>
+    </div>
+
+    <div class="ex-card">
+      <div class="ex-num">2</div>
+      <div class="ex-body">
+        <div class="ex-name">Dumbbell bicep curls</div>
+        <div class="ex-sets">3 × 12 reps · 60 sec rest</div>
+        <div class="ex-tip">Alternate arms. Full range of motion — don't cut the top or bottom short. No swinging the torso.</div>
+        <a class="yt-btn" href="https://www.youtube.com/watch?v=ykJmrZ5v0Oo" target="_blank">
+          <svg viewBox="0 0 24 24"><path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-2.88 2.5 2.89 2.89 0 01-2.89-2.89 2.89 2.89 0 012.89-2.89c.28 0 .54.04.79.1V9.01a6.33 6.33 0 00-.79-.05 6.34 6.34 0 00-6.34 6.34 6.34 6.34 0 006.34 6.34 6.34 6.34 0 006.33-6.34V8.69a8.18 8.18 0 004.78 1.52V6.76a4.85 4.85 0 01-1.01-.07z"/></svg>
+          Watch on YouTube
+        </a>
+      </div>
+    </div>
+
+    <div class="ex-card">
+      <div class="ex-num">3</div>
+      <div class="ex-body">
+        <div class="ex-name">Barbell bent-over rows + single-arm dumbbell row</div>
+        <div class="ex-sets">3 × 8–10 reps (barbell) / 3 × 10–12 each side (DB) · 75 sec rest</div>
+        <div class="ex-tip">Peter marked these as a pair at position 3 — do both back to back or pick one per session and alternate. For rows: hinge at 45°, pull to lower chest. For DB row: pull elbow to ceiling, not hand to hip.</div>
+        <a class="yt-btn" href="https://www.youtube.com/watch?v=FWJR5Ve8bnQ" target="_blank">
+          <svg viewBox="0 0 24 24"><path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-2.88 2.5 2.89 2.89 0 01-2.89-2.89 2.89 2.89 0 012.89-2.89c.28 0 .54.04.79.1V9.01a6.33 6.33 0 00-.79-.05 6.34 6.34 0 00-6.34 6.34 6.34 6.34 0 006.34 6.34 6.34 6.34 0 006.33-6.34V8.69a8.18 8.18 0 004.78 1.52V6.76a4.85 4.85 0 01-1.01-.07z"/></svg>
+          Bent-over rows on YouTube
+        </a>
+        <a class="yt-btn" href="https://www.youtube.com/watch?v=pYcpY20QaE8" target="_blank" style="margin-left:6px">
+          <svg viewBox="0 0 24 24"><path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-2.88 2.5 2.89 2.89 0 01-2.89-2.89 2.89 2.89 0 012.89-2.89c.28 0 .54.04.79.1V9.01a6.33 6.33 0 00-.79-.05 6.34 6.34 0 00-6.34 6.34 6.34 6.34 0 006.34 6.34 6.34 6.34 0 006.33-6.34V8.69a8.18 8.18 0 004.78 1.52V6.76a4.85 4.85 0 01-1.01-.07z"/></svg>
+          DB row on YouTube
+        </a>
+      </div>
+    </div>
+
+    <div class="section-head">Isolation</div>
+
+    <div class="ex-card">
+      <div class="ex-num">4</div>
+      <div class="ex-body">
+        <div class="ex-name">Hammer curls</div>
+        <div class="ex-sets">3 × 12 reps · 60 sec rest</div>
+        <div class="ex-tip">Neutral grip (thumbs up). Hits the brachialis — adds arm thickness, not just bicep peak. When you move to a proper gym, replace this with lat pulldown.</div>
+        <a class="yt-btn" href="https://www.youtube.com/watch?v=zC3nLlEvin4" target="_blank">
+          <svg viewBox="0 0 24 24"><path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-2.88 2.5 2.89 2.89 0 01-2.89-2.89 2.89 2.89 0 012.89-2.89c.28 0 .54.04.79.1V9.01a6.33 6.33 0 00-.79-.05 6.34 6.34 0 00-6.34 6.34 6.34 6.34 0 006.34 6.34 6.34 6.34 0 006.33-6.34V8.69a8.18 8.18 0 004.78 1.52V6.76a4.85 4.85 0 01-1.01-.07z"/></svg>
+          Watch on YouTube
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── LEGS ─── -->
+  <div id="legs" class="day-panel">
+
+    <div class="section-head">Warm-up · 5 min</div>
+
+    <div class="ex-card">
+      <div class="ex-num warmup">W</div>
+      <div class="ex-body">
+        <div class="ex-name">Bodyweight squats + hip circles</div>
+        <div class="ex-sets" style="color:#6B7280">2 × 15 squats / 10 hip circles each way</div>
+        <div class="ex-tip">Gradually sink deeper across the two warm-up sets. Open up the hips before you load them.</div>
+      </div>
+    </div>
+
+    <div class="section-head">Main lifts</div>
+
+    <div class="ex-card">
+      <div class="ex-num">1</div>
+      <div class="ex-body">
+        <div class="ex-name">Barbell back squat</div>
+        <div class="ex-sets">4 × 8 reps · 2 min rest</div>
+        <div class="ex-tip">Brace your core, knees track over toes, depth at least to parallel. The foundation of every leg programme.</div>
+        <a class="yt-btn" href="https://www.youtube.com/watch?v=ultWZbUMPL8" target="_blank">
+          <svg viewBox="0 0 24 24"><path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-2.88 2.5 2.89 2.89 0 01-2.89-2.89 2.89 2.89 0 012.89-2.89c.28 0 .54.04.79.1V9.01a6.33 6.33 0 00-.79-.05 6.34 6.34 0 00-6.34 6.34 6.34 6.34 0 006.34 6.34 6.34 6.34 0 006.33-6.34V8.69a8.18 8.18 0 004.78 1.52V6.76a4.85 4.85 0 01-1.01-.07z"/></svg>
+          Watch on YouTube
+        </a>
+      </div>
+    </div>
+
+    <div class="ex-card">
+      <div class="ex-num">2</div>
+      <div class="ex-body">
+        <div class="ex-name">Romanian deadlift (RDL)</div>
+        <div class="ex-sets">3 × 10 reps · 90 sec rest</div>
+        <div class="ex-tip">Hinge with a proud chest. Feel the hamstring stretch before you drive up. Never round the back.</div>
+        <a class="yt-btn" href="https://www.youtube.com/watch?v=JCXUYuzwNrM" target="_blank">
+          <svg viewBox="0 0 24 24"><path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-2.88 2.5 2.89 2.89 0 01-2.89-2.89 2.89 2.89 0 012.89-2.89c.28 0 .54.04.79.1V9.01a6.33 6.33 0 00-.79-.05 6.34 6.34 0 00-6.34 6.34 6.34 6.34 0 006.34 6.34 6.34 6.34 0 006.33-6.34V8.69a8.18 8.18 0 004.78 1.52V6.76a4.85 4.85 0 01-1.01-.07z"/></svg>
+          Watch on YouTube
+        </a>
+      </div>
+    </div>
+
+    <div class="ex-card">
+      <div class="ex-num">3</div>
+      <div class="ex-body">
+        <div class="ex-name">Dumbbell walking lunges</div>
+        <div class="ex-sets">3 × 10 reps per leg · 75 sec rest</div>
+        <div class="ex-tip">Step far enough that your front knee stays behind the toe. Great for quad definition and balance.</div>
+        <a class="yt-btn" href="https://www.youtube.com/watch?v=L8fvypPrzzs" target="_blank">
+          <svg viewBox="0 0 24 24"><path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-2.88 2.5 2.89 2.89 0 01-2.89-2.89 2.89 2.89 0 012.89-2.89c.28 0 .54.04.79.1V9.01a6.33 6.33 0 00-.79-.05 6.34 6.34 0 00-6.34 6.34 6.34 6.34 0 006.34 6.34 6.34 6.34 0 006.33-6.34V8.69a8.18 8.18 0 004.78 1.52V6.76a4.85 4.85 0 01-1.01-.07z"/></svg>
+          Watch on YouTube
+        </a>
+      </div>
+    </div>
+
+    <div class="section-head">Isolation</div>
+
+    <div class="ex-card">
+      <div class="ex-num">4</div>
+      <div class="ex-body">
+        <div class="ex-name">Bulgarian split squat</div>
+        <div class="ex-sets">3 × 10 reps per leg · 75 sec rest</div>
+        <div class="ex-tip">Rear foot elevated on the bench. Brutal but highly effective for glutes and quads. Start with light dumbbells.</div>
+        <a class="yt-btn" href="https://www.youtube.com/watch?v=2C-uNgKwPLE" target="_blank">
+          <svg viewBox="0 0 24 24"><path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-2.88 2.5 2.89 2.89 0 01-2.89-2.89 2.89 2.89 0 012.89-2.89c.28 0 .54.04.79.1V9.01a6.33 6.33 0 00-.79-.05 6.34 6.34 0 00-6.34 6.34 6.34 6.34 0 006.34 6.34 6.34 6.34 0 006.33-6.34V8.69a8.18 8.18 0 004.78 1.52V6.76a4.85 4.85 0 01-1.01-.07z"/></svg>
+          Watch on YouTube
+        </a>
+      </div>
+    </div>
+
+    <div class="ex-card">
+      <div class="ex-num">5</div>
+      <div class="ex-body">
+        <div class="ex-name">Standing calf raises (on a step)</div>
+        <div class="ex-sets">3 × 20 reps · 45 sec rest</div>
+        <div class="ex-tip">Use a step for full range. Go all the way down into a stretch, all the way up. Hold the top for a second.</div>
+        <a class="yt-btn" href="https://www.youtube.com/watch?v=-M4-G8p1fCI" target="_blank">
+          <svg viewBox="0 0 24 24"><path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-2.88 2.5 2.89 2.89 0 01-2.89-2.89 2.89 2.89 0 012.89-2.89c.28 0 .54.04.79.1V9.01a6.33 6.33 0 00-.79-.05 6.34 6.34 0 00-6.34 6.34 6.34 6.34 0 006.34 6.34 6.34 6.34 0 006.33-6.34V8.69a8.18 8.18 0 004.78 1.52V6.76a4.85 4.85 0 01-1.01-.07z"/></svg>
+          Watch on YouTube
+        </a>
+      </div>
+    </div>
+
+    <div class="section-head">Abs · finish strong</div>
+
+    <div class="ex-card">
+      <div class="ex-num abs-num">A1</div>
+      <div class="ex-body">
+        <div class="ex-name">Hanging knee raises</div>
+        <div class="ex-sets">3 × 12–15 reps · 45 sec rest</div>
+        <div class="ex-tip">Use the pull-up bar. Hang still, draw knees to chest — don't swing. Progress to straight-leg raises over time.</div>
+        <a class="yt-btn" href="https://www.youtube.com/watch?v=hdng3Nm1x_E" target="_blank">
+          <svg viewBox="0 0 24 24"><path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-2.88 2.5 2.89 2.89 0 01-2.89-2.89 2.89 2.89 0 012.89-2.89c.28 0 .54.04.79.1V9.01a6.33 6.33 0 00-.79-.05 6.34 6.34 0 00-6.34 6.34 6.34 6.34 0 006.34 6.34 6.34 6.34 0 006.33-6.34V8.69a8.18 8.18 0 004.78 1.52V6.76a4.85 4.85 0 01-1.01-.07z"/></svg>
+          Watch on YouTube
+        </a>
+      </div>
+    </div>
+
+    <div class="ex-card">
+      <div class="ex-num abs-num">A2</div>
+      <div class="ex-body">
+        <div class="ex-name">Ab wheel rollout (or barbell rollout)</div>
+        <div class="ex-sets">3 × 8–10 reps · 60 sec rest</div>
+        <div class="ex-tip">Start from knees. Roll out only as far as you can without your hips sagging. Use a barbell if no wheel available.</div>
+        <a class="yt-btn" href="https://www.youtube.com/watch?v=wHvRuHlDSyI" target="_blank">
+          <svg viewBox="0 0 24 24"><path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-2.88 2.5 2.89 2.89 0 01-2.89-2.89 2.89 2.89 0 012.89-2.89c.28 0 .54.04.79.1V9.01a6.33 6.33 0 00-.79-.05 6.34 6.34 0 00-6.34 6.34 6.34 6.34 0 006.34 6.34 6.34 6.34 0 006.33-6.34V8.69a8.18 8.18 0 004.78 1.52V6.76a4.85 4.85 0 01-1.01-.07z"/></svg>
+          Watch on YouTube
+        </a>
+      </div>
+    </div>
+
+    <div class="ex-card">
+      <div class="ex-num abs-num">A3</div>
+      <div class="ex-body">
+        <div class="ex-name">Plank hold</div>
+        <div class="ex-sets">3 × 30–45 sec · 30 sec rest</div>
+        <div class="ex-tip">Forearms on floor, body in a straight line from head to heels. Squeeze glutes and brace hard. Add 5 sec each week.</div>
+        <a class="yt-btn" href="https://www.youtube.com/watch?v=pSHjTRCQxIw" target="_blank">
+          <svg viewBox="0 0 24 24"><path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-2.88 2.5 2.89 2.89 0 01-2.89-2.89 2.89 2.89 0 012.89-2.89c.28 0 .54.04.79.1V9.01a6.33 6.33 0 00-.79-.05 6.34 6.34 0 00-6.34 6.34 6.34 6.34 0 006.34 6.34 6.34 6.34 0 006.33-6.34V8.69a8.18 8.18 0 004.78 1.52V6.76a4.85 4.85 0 01-1.01-.07z"/></svg>
+          Watch on YouTube
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── CARDIO ─── -->
+  <div class="cardio-block">
+    <div class="cardio-label">Cardio recommendation</div>
+    <div class="cardio-title">20–30 min jog on rest days · Tue / Thu / Sat</div>
+    <div class="cardio-body">
+      Keep it simple — a steady <strong>20–30 min jog</strong> at a comfortable pace on your off days. No HIIT needed at this stage; consistent moderate cardio alongside your 3 lifting days is more than enough to drive fat loss while preserving muscle. If jogging feels too much on a given day, a brisk incline treadmill walk (8–12% incline) is a solid alternative.
+    </div>
+  </div>
+
+  <!-- ─── WEEKLY SCHEDULE ─── -->
+  <div class="schedule">
+    <div class="schedule-title">Suggested weekly schedule</div>
+    <div class="week-grid">
+      <div class="day-cell push-day">
+        <div class="d-name">Mon</div>
+        <div class="d-type">Push</div>
+      </div>
+      <div class="day-cell cardio-day">
+        <div class="d-name">Tue</div>
+        <div class="d-type">Walk</div>
+      </div>
+      <div class="day-cell pull-day">
+        <div class="d-name">Wed</div>
+        <div class="d-type">Pull</div>
+      </div>
+      <div class="day-cell cardio-day">
+        <div class="d-name">Thu</div>
+        <div class="d-type">Walk</div>
+      </div>
+      <div class="day-cell legs-day">
+        <div class="d-name">Fri</div>
+        <div class="d-type">Legs</div>
+      </div>
+      <div class="day-cell cardio-day">
+        <div class="d-name">Sat</div>
+        <div class="d-type">Walk</div>
+      </div>
+      <div class="day-cell rest-day">
+        <div class="d-name">Sun</div>
+        <div class="d-type">Rest</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  const colors = {
+    push: { accent: '#3B82F6', accentDim: '#1D4ED8', accentBg: '#0F172A', accentText: '#93C5FD' },
+    pull: { accent: '#22C55E', accentDim: '#15803D', accentBg: '#052E16', accentText: '#86EFAC' },
+    legs: { accent: '#F59E0B', accentDim: '#B45309', accentBg: '#1C1008', accentText: '#FCD34D' },
+  };
+
+  function show(day) {
+    document.querySelectorAll('.day-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.getElementById(day).classList.add('active');
+    document.querySelectorAll('.tab').forEach(t => { if (t.classList.contains(day)) t.classList.add('active'); });
+
+    const c = colors[day];
+    const root = document.documentElement;
+    root.style.setProperty('--accent', c.accent);
+    root.style.setProperty('--accent-dim', c.accentDim);
+    root.style.setProperty('--accent-bg', c.accentBg);
+    root.style.setProperty('--accent-text', c.accentText);
+
+    document.getElementById('title-accent').textContent =
+      day === 'push' ? 'Legs' : day === 'pull' ? 'Legs' : 'Legs';
+
+    const titleMap = { push: 'Push', pull: 'Pull', legs: 'Legs' };
+    document.getElementById('title-accent').textContent = titleMap[day];
+    document.getElementById('stat-accent').style.color = c.accent;
+
+    const exMap = { push: '5', pull: '4', legs: '8' };
+    document.getElementById('stat-exercises').textContent = exMap[day];
+
+    const timeMap = { push: '~35 min', pull: '~30 min', legs: '~50 min' };
+    document.getElementById('stat-accent').textContent = timeMap[day];
+  }
+</script>
+
+</body>
+</html>
